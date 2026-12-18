@@ -3,6 +3,19 @@ const Event = require('../models/Event');
 // Add these imports if not already there
 const Registration = require('../models/EventRegistration'); // assuming you have this model
 
+// Attach a `registered` count to one event or a list of events
+async function withCounts(input) {
+  const list = Array.isArray(input) ? input : [input];
+  const ids = list.map((e) => e._id);
+  const counts = await Registration.aggregate([
+    { $match: { event: { $in: ids } } },
+    { $group: { _id: '$event', count: { $sum: 1 } } },
+  ]);
+  const byId = new Map(counts.map((c) => [String(c._id), c.count]));
+  const out = list.map((e) => ({ ...e.toObject(), registered: byId.get(String(e._id)) || 0 }));
+  return Array.isArray(input) ? out : out[0];
+}
+
 // New analytics endpoint
 exports.getAnalytics = async (req, res) => {
   try {
@@ -112,9 +125,9 @@ exports.updateEvent = async (req, res) => {
 exports.getEvents = async (req, res) => {
   try {
     const events = await Event.find({ status: 'approved' })
+      .sort({ date: 1 })
       .populate('createdBy', 'name email');
-    res.json(events);
-    console.log('Retrieved approved events:', events);
+    res.json(await withCounts(events));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -123,8 +136,8 @@ exports.getEvents = async (req, res) => {
 // Organizer: My events
 exports.getMyEvents = async (req, res) => {
   try {
-    const events = await Event.find({ createdBy: req.user.id });
-    res.json(events);
+    const events = await Event.find({ createdBy: req.user.id }).sort({ date: 1 });
+    res.json(await withCounts(events));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -133,9 +146,9 @@ exports.getMyEvents = async (req, res) => {
 // Single Event
 exports.getEventById = async (req, res) => {
   try {
-    const event = await Event.findById(req.params.id);
+    const event = await Event.findById(req.params.id).populate('createdBy', 'name email');
     if (!event) return res.status(404).json({ message: 'Event not found' });
-    res.json(event);
+    res.json(await withCounts(event));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
