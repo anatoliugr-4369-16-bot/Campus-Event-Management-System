@@ -1,9 +1,6 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-console.log("ENV KEYS:", Object.keys(process.env));
-console.log("MONGO_URI:", process.env.MONGO_URI);
-console.log("DATABASE_URL:", process.env.DATABASE_URL);
 const path = require("path");
 
 
