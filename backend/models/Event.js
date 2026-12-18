@@ -22,6 +22,16 @@ const eventSchema = new mongoose.Schema(
       required: [true, 'Location is required'],
       trim: true,
     },
+    category: {
+      type: String,
+      enum: ['Workshop', 'Seminar', 'Competition', 'Conference', 'Cultural', 'Sports'],
+      default: 'Workshop',
+    },
+    capacity: {
+      type: Number,
+      min: [0, 'Capacity cannot be negative'],
+      default: 0, // 0 = unlimited
+    },
     image: {
       type: String,
       default: null, // optional
