@@ -21,3 +21,7 @@ logs
 # Tempoary files
 tmp/
 dist/
+
+# Uploaded files and environment files
+backend/uploads/
+.env
