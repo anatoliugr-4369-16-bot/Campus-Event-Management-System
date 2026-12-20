@@ -25,9 +25,6 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
-const testRoutes = require('./routes/test.routes');
-app.use('/api/test', testRoutes);
-
 const eventRoutes = require('./routes/event.routes');
 app.use('/api/events', eventRoutes);
 
