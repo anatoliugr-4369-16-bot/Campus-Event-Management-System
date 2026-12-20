@@ -25,3 +25,5 @@ dist/
 # Uploaded files and environment files
 backend/uploads/
 .env
+
+node_modules/
