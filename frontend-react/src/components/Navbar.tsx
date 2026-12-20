@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
 import logoImage from 'figma:asset/07ae1e7eb1275b962076dfe8cc82d4d3ebc90fd7.png';
 
 interface NavbarProps {
@@ -11,14 +13,22 @@ interface NavbarProps {
 
 export function Navbar({ onNavigate, currentPage }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   const menuItems = [
     { label: 'Home', page: 'home' },
     { label: 'Events', page: 'events' },
-    { label: 'Dashboard', page: 'dashboard' },
+    ...(user ? [{ label: 'Dashboard', page: 'dashboard' }] : []),
     { label: 'About', page: 'about' },
     { label: 'Contact', page: 'contact' }
   ];
+
+  const handleLogout = () => {
+    logout();
+    setMobileMenuOpen(false);
+    onNavigate('home');
+    toast.success('You have been logged out.');
+  };
 
   return (
     <nav className="bg-white shadow-md sticky top-0 z-50">
@@ -51,24 +61,39 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
 
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center gap-3">
-            <Button 
-              variant="outline" 
-              className="border-primary text-[rgb(255,255,255)] hover:bg-primary/10 bg-[rgb(25,64,99)]"
-              onClick={() => onNavigate('login')}
-            >
-              Login
-            </Button>
-            <Button 
-              className="bg-[rgb(25,64,99)] hover:bg-secondary/90"
-              onClick={() => onNavigate('signup')}
-            >
-              Register
-            </Button>
+            {user ? (
+              <>
+                <div className="text-right leading-tight">
+                  <p className="text-sm text-foreground">{user.name}</p>
+                  <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
+                </div>
+                <Button variant="outline" onClick={handleLogout}>
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  className="border-primary text-[rgb(255,255,255)] hover:bg-primary/10 bg-[rgb(25,64,99)]"
+                  onClick={() => onNavigate('login')}
+                >
+                  Login
+                </Button>
+                <Button
+                  className="bg-[rgb(25,64,99)] hover:bg-secondary/90"
+                  onClick={() => onNavigate('signup')}
+                >
+                  Register
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
           <button
             className="md:hidden"
+            aria-label="Toggle menu"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -103,25 +128,38 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
                 </button>
               ))}
               <div className="flex flex-col gap-2 pt-3 border-t">
-                <Button 
-                  variant="outline" 
-                  className="w-full border-primary text-primary"
-                  onClick={() => {
-                    onNavigate('login');
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  Login
-                </Button>
-                <Button 
-                  className="w-full bg-secondary hover:bg-secondary/90"
-                  onClick={() => {
-                    onNavigate('signup');
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  Register
-                </Button>
+                {user ? (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      Signed in as <span className="text-foreground">{user.name}</span> ({user.role})
+                    </p>
+                    <Button variant="outline" className="w-full border-primary text-primary" onClick={handleLogout}>
+                      Logout
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      variant="outline"
+                      className="w-full border-primary text-primary"
+                      onClick={() => {
+                        onNavigate('login');
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Login
+                    </Button>
+                    <Button
+                      className="w-full bg-secondary hover:bg-secondary/90"
+                      onClick={() => {
+                        onNavigate('signup');
+                        setMobileMenuOpen(false);
+                      }}
+                    >
+                      Register
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>
