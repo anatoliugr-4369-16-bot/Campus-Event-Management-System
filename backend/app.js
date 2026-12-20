@@ -8,7 +8,13 @@ const connectDB = require("./config/db");
 
 const app = express();
 
-app.use(cors());
+// Only our own frontend may call the API from a browser.
+// Set CORS_ORIGIN (comma-separated) in .env when you deploy the frontend.
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 connectDB();
