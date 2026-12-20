@@ -3,23 +3,31 @@ import { EventCard, Event } from './EventCard';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Search } from 'lucide-react';
-import { mockEvents } from '../data/mockEvents';
+import { EventsSkeleton, EventsError } from './EventsState';
 import { motion } from 'motion/react';
 
 interface EventsPageProps {
   onViewEventDetails: (event: Event) => void;
   onRegisterEvent: (event: Event) => void;
+  events: Event[];
+  loading: boolean;
+  error: string | null;
+  onReload: () => void;
 }
 
-export function EventsPage({ onViewEventDetails, onRegisterEvent }: EventsPageProps) {
+export function EventsPage({ onViewEventDetails, onRegisterEvent, events, loading, error, onReload }: EventsPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<string>('all');
+  const [showPast, setShowPast] = useState(false);
 
-  const filteredEvents = mockEvents.filter(event => {
-    const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         event.description.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredEvents = events.filter(event => {
+    const q = searchQuery.toLowerCase();
+    const matchesSearch = event.title.toLowerCase().includes(q) ||
+                         event.description.toLowerCase().includes(q) ||
+                         event.venue.toLowerCase().includes(q);
     const matchesType = selectedType === 'all' || event.type === selectedType;
-    return matchesSearch && matchesType;
+    const matchesTime = showPast || !event.isPast;
+    return matchesSearch && matchesType && matchesTime;
   });
 
   return (
@@ -71,17 +79,32 @@ export function EventsPage({ onViewEventDetails, onRegisterEvent }: EventsPagePr
                 <SelectItem value="Conference">Conference</SelectItem>
                 <SelectItem value="Cultural">Cultural</SelectItem>
                 <SelectItem value="Sports">Sports</SelectItem>
+                <SelectItem value="Other">Other</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div className="mt-4 text-muted-foreground">
-            Showing {filteredEvents.length} event{filteredEvents.length !== 1 ? 's' : ''}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-muted-foreground">
+            <span>
+              Showing {filteredEvents.length} event{filteredEvents.length !== 1 ? 's' : ''}
+            </span>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showPast}
+                onChange={(e) => setShowPast(e.target.checked)}
+              />
+              Include past events
+            </label>
           </div>
         </motion.div>
 
         {/* Events Grid */}
-        {filteredEvents.length > 0 ? (
+        {loading ? (
+          <EventsSkeleton count={6} />
+        ) : error ? (
+          <EventsError message={error} onRetry={onReload} />
+        ) : filteredEvents.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredEvents.map((event, index) => (
               <motion.div
