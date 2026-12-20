@@ -6,9 +6,15 @@ exports.register = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    // 1. Basic input validation
-    if (!name || !email || !password || !role) {
+    // 1. Basic input validation (values must be plain strings, never objects)
+    if (![name, email, password, role].every((v) => typeof v === 'string' && v.trim())) {
       return res.status(400).json({ message: 'All fields are required: name, email, password, role' });
+    }
+    if (name.length > 100 || email.length > 254) {
+      return res.status(400).json({ message: 'Name or email is too long' });
+    }
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({ message: 'Password must be between 8 and 128 characters' });
     }
 
     // 2. Validate email format (basic regex check)
@@ -28,7 +34,7 @@ exports.register = async (req, res) => {
     // e.g. if (role === 'organizer' && !email.endsWith('@some-domain.com')) { ... }
 
     // 4. Check if email already exists
-    const exists = await User.findOne({ email });
+    const exists = await User.findOne({ email: email.toLowerCase() });
     if (exists) {
       return res.status(400).json({ message: 'User with this email already exists' });
     }
@@ -68,7 +74,12 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    // Reject non-string values so they can never be used as MongoDB query operators.
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) return res.status(400).json({ message: 'Invalid credentials' });
 
     const isMatch = await bcrypt.compare(password, user.password);
