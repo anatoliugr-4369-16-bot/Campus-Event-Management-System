@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
 import logoImage from 'figma:asset/07ae1e7eb1275b962076dfe8cc82d4d3ebc90fd7.png';
 
 interface LoginPageProps {
@@ -12,12 +14,23 @@ interface LoginPageProps {
 export function LoginPage({ onNavigateToSignup, onNavigate }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { login } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock login - in production this would authenticate with backend
-    console.log('Login attempt:', { email, password });
-    onNavigate('home');
+    setError('');
+    setSubmitting(true);
+    try {
+      const user = await login(email.trim(), password);
+      toast.success(`Welcome back, ${user.name}!`);
+      onNavigate('dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Could not log in');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -48,6 +61,7 @@ export function LoginPage({ onNavigateToSignup, onNavigate }: LoginPageProps) {
                 <Input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -61,6 +75,7 @@ export function LoginPage({ onNavigateToSignup, onNavigate }: LoginPageProps) {
                 <Input
                   id="password"
                   type="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -69,17 +84,19 @@ export function LoginPage({ onNavigateToSignup, onNavigate }: LoginPageProps) {
                 />
               </div>
 
+              {error && (
+                <p role="alert" className="text-sm text-destructive text-center">{error}</p>
+              )}
+
               <Button
                 type="submit"
+                disabled={submitting}
                 className="w-full bg-[#B8C5D6] hover:bg-[#A0B0C5] text-primary rounded-full py-6"
               >
-                Login
+                {submitting ? 'Logging in…' : 'Login'}
               </Button>
 
               <div className="text-center space-y-2">
-                <p className="text-primary text-sm">
-                  Forgot password? <button type="button" className="text-secondary hover:underline">Text link</button>
-                </p>
                 <p className="text-primary text-sm">
                   Don't have an account yet?{' '}
                   <button 
