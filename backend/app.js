@@ -6,6 +6,7 @@ const path = require("path");
 
 
 const { apiLimiter } = require("./middleware/rateLimit.middleware");
+const { notFound, errorHandler } = require("./middleware/error.middleware");
 const connectDB = require("./config/db");
 
 const app = express();
@@ -55,3 +56,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const feedbackRoutes = require('./routes/feedback.routes');
 app.use('/api', feedbackRoutes);
+
+// Must come after all routes
+app.use(notFound);
+app.use(errorHandler);
