@@ -5,6 +5,7 @@ require("dotenv").config();
 const path = require("path");
 
 
+const { apiLimiter } = require("./middleware/rateLimit.middleware");
 const connectDB = require("./config/db");
 
 const app = express();
@@ -20,7 +21,11 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .map((o) => o.trim())
   .filter(Boolean);
 app.use(cors({ origin: allowedOrigins }));
+// Behind a reverse proxy (Render, Railway, nginx...) set TRUST_PROXY=1 so limits use the real client IP.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
+
 app.use(express.json());
+app.use('/api', apiLimiter);
 
 connectDB();
 
