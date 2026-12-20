@@ -4,25 +4,26 @@ import { Button } from './ui/button';
 import { EventCard } from './EventCard';
 import { Calendar, Bell, LayoutGrid } from 'lucide-react';
 import { motion } from 'motion/react';
-import { mockEvents } from '../data/mockEvents';
 import { Event } from './EventCard';
+import { EventsSkeleton, EventsError } from './EventsState';
 
 interface LandingPageProps {
   onNavigateToEvents: () => void;
   onViewEventDetails: (event: Event) => void;
   onRegisterEvent: (event: Event) => void;
+  events: Event[];
+  loading: boolean;
+  error: string | null;
+  onReload: () => void;
 }
 
-export function LandingPage({ onNavigateToEvents, onViewEventDetails, onRegisterEvent }: LandingPageProps) {
-  const upcomingEvents = mockEvents.slice(0, 3);
+export function LandingPage({ onNavigateToEvents, onViewEventDetails, onRegisterEvent, events, loading, error, onReload }: LandingPageProps) {
+  const upcomingEvents = events.filter((e) => !e.isPast).slice(0, 3);
 
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative bg-white text-primary py-20 px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url('YOUR_IMAGE_URL_HERE')` }}>
-        </div>
-        
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center relative z-10">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -76,23 +77,33 @@ export function LandingPage({ onNavigateToEvents, onViewEventDetails, onRegister
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {upcomingEvents.map((event, index) => (
-              <motion.div
-                key={event.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <EventCard 
-                  event={event}
-                  onViewDetails={onViewEventDetails}
-                  onRegister={onRegisterEvent}
-                />
-              </motion.div>
-            ))}
-          </div>
+          {loading ? (
+            <EventsSkeleton />
+          ) : error ? (
+            <EventsError message={error} onRetry={onReload} />
+          ) : upcomingEvents.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">
+              No upcoming events yet. Check back soon!
+            </p>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {upcomingEvents.map((event, index) => (
+                <motion.div
+                  key={event.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <EventCard
+                    event={event}
+                    onViewDetails={onViewEventDetails}
+                    onRegister={onRegisterEvent}
+                  />
+                </motion.div>
+              ))}
+            </div>
+          )}
 
           <div className="text-center mt-8">
             <Button 
