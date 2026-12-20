@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 require("dotenv").config();
+require("./config/env").validateEnv();
 const path = require("path");
 
 
@@ -25,7 +26,7 @@ app.use(cors({ origin: allowedOrigins }));
 // Behind a reverse proxy (Render, Railway, nginx...) set TRUST_PROXY=1 so limits use the real client IP.
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
 
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 app.use('/api', apiLimiter);
 
 connectDB();
