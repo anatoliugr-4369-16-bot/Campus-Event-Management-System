@@ -1,8 +1,11 @@
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
-import { Calendar, Clock, MapPin, Users, ArrowLeft, Building } from 'lucide-react';
-import { Event } from './EventCard';
+import { Calendar, Clock, MapPin, Users, ArrowLeft, Building, Star, Link as LinkIcon } from 'lucide-react';
+import { toast } from 'sonner';
+import { Event, registerState } from './EventCard';
+import { typeColors } from '../lib/events';
+import { useAuth } from '../context/AuthContext';
 import { motion } from 'motion/react';
 
 interface EventDetailPageProps {
@@ -11,16 +14,19 @@ interface EventDetailPageProps {
   onRegister: (event: Event) => void;
 }
 
-const typeColors = {
-  Workshop: 'bg-blue-500',
-  Seminar: 'bg-purple-500',
-  Competition: 'bg-destructive',
-  Conference: 'bg-green-500',
-  Cultural: 'bg-accent',
-  Sports: 'bg-orange-500'
-};
-
 export function EventDetailPage({ event, onBack, onRegister }: EventDetailPageProps) {
+  const { registeredIds } = useAuth();
+  const state = registerState(event, registeredIds.has(event.id));
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success('Link copied to clipboard');
+    } catch {
+      toast.error('Could not copy the link');
+    }
+  };
+
   return (
     <div className="min-h-screen py-8 px-4">
       <div className="max-w-5xl mx-auto">
@@ -68,13 +74,18 @@ export function EventDetailPage({ event, onBack, onRegister }: EventDetailPagePr
             <Card>
               <CardContent className="pt-6">
                 <h2 className="text-foreground mb-4">About This Event</h2>
-                <p className="text-muted-foreground leading-relaxed mb-4">
+                <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
                   {event.description}
                 </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  This event is a great opportunity to enhance your skills, network with peers, and gain valuable experience. 
-                  Whether you're a beginner or experienced, you'll find something valuable in this {event.type.toLowerCase()}.
-                </p>
+                {event.feedbackCount > 0 && (
+                  <div className="mt-4 flex items-center gap-2 text-muted-foreground">
+                    <Star size={18} className="fill-accent text-accent" />
+                    <span>
+                      {event.averageRating.toFixed(1)} average from {event.feedbackCount} rating
+                      {event.feedbackCount === 1 ? '' : 's'}
+                    </span>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -89,36 +100,6 @@ export function EventDetailPage({ event, onBack, onRegister }: EventDetailPagePr
                   <div>
                     <p className="text-foreground">{event.organizer}</p>
                     <p className="text-muted-foreground text-sm">Event Organizer</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Agenda/Schedule */}
-            <Card>
-              <CardContent className="pt-6">
-                <h3 className="text-foreground mb-4">Event Agenda</h3>
-                <div className="space-y-3">
-                  <div className="flex gap-3">
-                    <div className="text-primary">•</div>
-                    <div>
-                      <p className="text-foreground">Registration & Welcome</p>
-                      <p className="text-muted-foreground text-sm">Get checked in and meet fellow participants</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-3">
-                    <div className="text-primary">•</div>
-                    <div>
-                      <p className="text-foreground">Main Session</p>
-                      <p className="text-muted-foreground text-sm">Interactive presentation and hands-on activities</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-3">
-                    <div className="text-primary">•</div>
-                    <div>
-                      <p className="text-foreground">Q&A & Networking</p>
-                      <p className="text-muted-foreground text-sm">Connect with speakers and other attendees</p>
-                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -161,7 +142,7 @@ export function EventDetailPage({ event, onBack, onRegister }: EventDetailPagePr
                   </div>
                 </div>
 
-                {event.capacity && (
+                {event.capacity ? (
                   <div className="flex items-start gap-3">
                     <Users className="text-primary mt-1" size={20} />
                     <div>
@@ -172,12 +153,12 @@ export function EventDetailPage({ event, onBack, onRegister }: EventDetailPagePr
                       <div className="mt-2 bg-muted rounded-full h-2 overflow-hidden">
                         <div 
                           className="bg-secondary h-full transition-all"
-                          style={{ width: `${((event.registered || 0) / event.capacity) * 100}%` }}
+                          style={{ width: `${Math.min(100, ((event.registered || 0) / (event.capacity || 1)) * 100)}%` }}
                         />
                       </div>
                     </div>
                   </div>
-                )}
+                ) : null}
               </CardContent>
             </Card>
 
@@ -185,23 +166,20 @@ export function EventDetailPage({ event, onBack, onRegister }: EventDetailPagePr
             <Button 
               size="lg" 
               className="w-full bg-secondary hover:bg-secondary/90"
+              disabled={state.disabled}
               onClick={() => onRegister(event)}
             >
-              Register Now
+              {state.disabled ? state.label : 'Register Now'}
             </Button>
 
             {/* Share Card */}
             <Card>
               <CardContent className="pt-6">
                 <h4 className="text-foreground mb-3">Share This Event</h4>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1">
-                    Facebook
-                  </Button>
-                  <Button variant="outline" size="sm" className="flex-1">
-                    Twitter
-                  </Button>
-                </div>
+                <Button variant="outline" size="sm" className="w-full" onClick={copyLink}>
+                  <LinkIcon size={16} className="mr-2" />
+                  Copy link
+                </Button>
               </CardContent>
             </Card>
           </motion.div>
