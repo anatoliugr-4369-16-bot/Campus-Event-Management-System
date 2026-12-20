@@ -10,6 +10,7 @@ import { SignupPage } from './components/SignupPage';
 import { RegistrationModal } from './components/RegistrationModal';
 import { Event } from './components/EventCard';
 import { Toaster, toast } from 'sonner@2.0.3';
+import { useAuth } from './context/AuthContext';
 
 type Page = 'home' | 'events' | 'dashboard' | 'about' | 'contact' | 'event-detail' | 'login' | 'signup';
 
@@ -17,6 +18,8 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [registrationModalOpen, setRegistrationModalOpen] = useState(false);
+
+  const { user } = useAuth();
 
   const handleNavigate = (page: string) => {
     setCurrentPage(page as Page);
@@ -90,7 +93,14 @@ export default function App() {
           />
         )}
 
-        {currentPage === 'dashboard' && <DashboardPage />}
+        {/* The dashboard is only for logged-in users; others see the login form. */}
+        {currentPage === 'dashboard' && user && <DashboardPage />}
+        {currentPage === 'dashboard' && !user && (
+          <LoginPage
+            onNavigateToSignup={() => handleNavigate('signup')}
+            onNavigate={handleNavigate}
+          />
+        )}
 
         {currentPage === 'about' && (
           <div className="min-h-screen py-16 px-4">
