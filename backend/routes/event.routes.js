@@ -1,6 +1,7 @@
 const express = require('express');
 const auth = require('../middleware/auth.middleware');
 const role = require('../middleware/role.middleware');
+const validateId = require('../middleware/validateObjectId.middleware');
 const {
   createEvent,
   getEvents,
@@ -66,21 +67,21 @@ router.get('/analytics', auth, role('admin'), getAnalytics);
 // ────────────────────────────────────────────────
 //  Dynamic routes (/:id) come AFTER specific routes
 // ────────────────────────────────────────────────
-router.get('/:id', getEventById);
+router.get('/:id', validateId('id'), getEventById);
 
 // ────────────────────────────────────────────────
 //  Organizer routes
 // ────────────────────────────────────────────────
 router.post('/', auth, role('organizer'), upload.single('image'), createEvent);
-router.put('/:id', auth, role('organizer'), upload.single('image'), updateEvent);
-router.delete('/:id', auth, role('organizer'), deleteEvent);
+router.put('/:id', auth, role('organizer'), validateId('id'), upload.single('image'), updateEvent);
+router.delete('/:id', auth, role('organizer'), validateId('id'), deleteEvent);
 
 // ────────────────────────────────────────────────
 //  Admin routes
 // ────────────────────────────────────────────────
 router.get('/admin/pending', auth, role('admin'), getPendingEvents);
-router.patch('/admin/approve/:id', auth, role('admin'), approveEvent);
-router.patch('/admin/reject/:id', auth, role('admin'), rejectEvent);
+router.patch('/admin/approve/:id', auth, role('admin'), validateId('id'), approveEvent);
+router.patch('/admin/reject/:id', auth, role('admin'), validateId('id'), rejectEvent);
 router.get('/admin/all', auth, role('admin'), getAllEvents);
 
 module.exports = router;

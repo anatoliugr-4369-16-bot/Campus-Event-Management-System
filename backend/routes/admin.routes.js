@@ -1,6 +1,7 @@
 const express = require('express');
 const auth = require('../middleware/auth.middleware');
 const role = require('../middleware/role.middleware');
+const validateId = require('../middleware/validateObjectId.middleware');
 const {
   getAllUsers,
   updateUserRole,
@@ -14,7 +15,7 @@ const{
 const router = express.Router();
 
 router.get('/users', auth, role('admin'), getAllUsers);
-router.put('/users/:userId/role', auth, role('admin'), updateUserRole);
+router.put('/users/:userId/role', auth, role('admin'), validateId('userId'), updateUserRole);
 router.get('/stats', auth, role('admin'), getAdminStats);
 router.get('/events/analytics', auth, role('admin'), getAnalytics);
 
