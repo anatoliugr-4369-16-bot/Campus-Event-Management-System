@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
 import logoImage from 'figma:asset/07ae1e7eb1275b962076dfe8cc82d4d3ebc90fd7.png';
 
 interface SignupPageProps {
@@ -11,22 +13,41 @@ interface SignupPageProps {
 
 export function SignupPage({ onNavigateToLogin, onNavigate }: SignupPageProps) {
   const [fullName, setFullName] = useState('');
-  const [emailOrPhone, setEmailOrPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<'student' | 'organizer'>('student');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { signup } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Validate passwords match
+    setError('');
+
     if (password !== confirmPassword) {
-      alert('Passwords do not match!');
+      setError('Passwords do not match.');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
+    if (role === 'student' && !email.trim().toLowerCase().endsWith('@aau.edu.et')) {
+      setError('Students must sign up with an @aau.edu.et email address.');
       return;
     }
 
-    // Mock signup - in production this would register with backend
-    console.log('Signup attempt:', { fullName, emailOrPhone, password });
-    onNavigate('home');
+    setSubmitting(true);
+    try {
+      const user = await signup({ name: fullName.trim(), email: email.trim(), password, role });
+      toast.success(`Account created. Welcome, ${user.name}!`);
+      onNavigate('dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Could not create the account');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -54,6 +75,7 @@ export function SignupPage({ onNavigateToLogin, onNavigate }: SignupPageProps) {
                 <Input
                   id="fullName"
                   type="text"
+                  autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
@@ -63,16 +85,40 @@ export function SignupPage({ onNavigateToLogin, onNavigate }: SignupPageProps) {
               </div>
 
               <div>
-                <Label htmlFor="emailOrPhone" className="text-primary">Email, ID or Phone number:</Label>
+                <Label htmlFor="email" className="text-primary">Email:</Label>
                 <Input
-                  id="emailOrPhone"
-                  type="text"
-                  value={emailOrPhone}
-                  onChange={(e) => setEmailOrPhone(e.target.value)}
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                   className="mt-2 bg-white/80 border-none"
-                  placeholder="Enter email, ID, or phone"
+                  placeholder={role === 'student' ? 'name@aau.edu.et' : 'Enter your email'}
                 />
+                {role === 'student' && (
+                  <p className="text-xs text-primary/70 mt-1">Students sign up with their AAU email.</p>
+                )}
+              </div>
+
+              <div>
+                <Label className="text-primary">I am a:</Label>
+                <div className="mt-2 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
+                  {(['student', 'organizer'] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      role="radio"
+                      aria-checked={role === r}
+                      onClick={() => setRole(r)}
+                      className={`rounded-full py-3 capitalize transition-colors ${
+                        role === r ? 'bg-primary text-white' : 'bg-white/80 text-primary hover:bg-white'
+                      }`}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
@@ -80,6 +126,7 @@ export function SignupPage({ onNavigateToLogin, onNavigate }: SignupPageProps) {
                 <Input
                   id="password"
                   type="password"
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -93,6 +140,7 @@ export function SignupPage({ onNavigateToLogin, onNavigate }: SignupPageProps) {
                 <Input
                   id="confirmPassword"
                   type="password"
+                  autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -101,11 +149,16 @@ export function SignupPage({ onNavigateToLogin, onNavigate }: SignupPageProps) {
                 />
               </div>
 
+              {error && (
+                <p role="alert" className="text-sm text-destructive text-center">{error}</p>
+              )}
+
               <Button
                 type="submit"
+                disabled={submitting}
                 className="w-full bg-[#B8C5D6] hover:bg-[#A0B0C5] text-primary rounded-full py-6 mt-8"
               >
-                Sign Up
+                {submitting ? 'Creating account…' : 'Sign Up'}
               </Button>
 
               <p className="text-center text-primary text-sm mt-4">
