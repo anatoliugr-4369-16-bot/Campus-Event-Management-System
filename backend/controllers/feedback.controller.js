@@ -8,6 +8,14 @@ exports.submitFeedback = async (req, res) => {
     const eventId = req.params.eventId;
     const userId = req.user.id; // from auth middleware
 
+    // Validate input: a whole number from 1 to 5, and an optional short text comment
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ message: 'Rating must be a whole number from 1 to 5' });
+    }
+    if (comment !== undefined && (typeof comment !== 'string' || comment.length > 1000)) {
+      return res.status(400).json({ message: 'Comment must be text of at most 1000 characters' });
+    }
+
     const event = await Event.findById(eventId);
     if (!event) return res.status(404).json({ message: 'Event not found' });
 
