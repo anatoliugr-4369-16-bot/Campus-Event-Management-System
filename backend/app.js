@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 require("dotenv").config();
 const path = require("path");
 
@@ -7,6 +8,10 @@ const path = require("path");
 const connectDB = require("./config/db");
 
 const app = express();
+
+// Secure HTTP headers. Uploaded images are shown by the frontend on another origin,
+// so they must be allowed to load cross-origin.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
 // Only our own frontend may call the API from a browser.
 // Set CORS_ORIGIN (comma-separated) in .env when you deploy the frontend.
