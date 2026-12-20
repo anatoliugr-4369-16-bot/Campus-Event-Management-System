@@ -72,11 +72,23 @@ exports.getAnalytics = async (req, res) => {
     res.status(500).json({ message: 'Failed to load analytics' });
   }
 };
+// Only these fields may be set by an organizer. Everything else (status, owner,
+// rating, image path...) is controlled by the server.
+const EDITABLE_FIELDS = ['title', 'description', 'date', 'location', 'category', 'capacity'];
+
+function pickEditable(body) {
+  const out = {};
+  for (const key of EDITABLE_FIELDS) {
+    if (typeof body[key] === 'string' || typeof body[key] === 'number') out[key] = body[key];
+  }
+  return out;
+}
+
 // Create Event (now supports image)
 exports.createEvent = async (req, res) => {
   try {
     const eventData = {
-      ...req.body,
+      ...pickEditable(req.body),
       createdBy: req.user.id,
       status: 'pending',
     };
@@ -104,8 +116,8 @@ exports.updateEvent = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
-    // Update fields
-    Object.assign(event, req.body);
+    // Update only the allowed fields
+    Object.assign(event, pickEditable(req.body));
 
     // If new image uploaded → replace old one
     if (req.file) {
@@ -147,7 +159,8 @@ exports.getMyEvents = async (req, res) => {
 exports.getEventById = async (req, res) => {
   try {
     const event = await Event.findById(req.params.id).populate('createdBy', 'name email');
-    if (!event) return res.status(404).json({ message: 'Event not found' });
+    // Pending and rejected events are not public.
+    if (!event || event.status !== 'approved') return res.status(404).json({ message: 'Event not found' });
     res.json(await withCounts(event));
   } catch (err) {
     res.status(500).json({ message: err.message });
