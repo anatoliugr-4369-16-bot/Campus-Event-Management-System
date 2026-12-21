@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Calendar, CheckCircle2, Ticket } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '../ui/card';
-import { Button } from '../ui/button';
-import { Skeleton } from '../ui/skeleton';
-import { FeedbackDialog } from '../FeedbackDialog';
+import { Card, CardContent, CardHeader } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Skeleton } from '../../components/ui/skeleton';
+import { FeedbackDialog } from '../../components/FeedbackDialog';
 import { api } from '../../lib/api';
 import { Event, mapEvent, startsIn } from '../../lib/events';
 import { StatCard, DashboardError, openEvent } from './StatCard';

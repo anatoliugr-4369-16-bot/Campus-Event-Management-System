@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Card, CardContent } from '../ui/card';
+import { Card, CardContent } from '../../components/ui/card';
 
 const tones = {
   secondary: { bg: 'bg-secondary/10', text: 'text-secondary' },
