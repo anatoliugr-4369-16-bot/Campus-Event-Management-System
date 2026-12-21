@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { EventCard, Event } from './EventCard';
-import { Input } from './ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { EventCard, Event } from '../components/EventCard';
+import { Input } from '../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Search } from 'lucide-react';
-import { EventsSkeleton, EventsError } from './EventsState';
+import { EventsSkeleton, EventsError } from '../components/EventsState';
 import { motion } from 'motion/react';
 
 interface EventsPageProps {

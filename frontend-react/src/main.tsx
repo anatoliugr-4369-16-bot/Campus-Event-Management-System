@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
-import { AdminPortal } from "./components/AdminPortal";
+import { AdminPortal } from "./pages/AdminPortal";
 import { AuthProvider } from "./context/AuthContext";
 import "./index.css";
 

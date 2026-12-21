@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { LandingPage } from './components/LandingPage';
-import { EventsPage } from './components/EventsPage';
-import { EventDetailPage } from './components/EventDetailPage';
-import { DashboardPage } from './components/DashboardPage';
-import { LoginPage } from './components/LoginPage';
-import { SignupPage } from './components/SignupPage';
+import { LandingPage } from './pages/LandingPage';
+import { EventsPage } from './pages/EventsPage';
+import { EventDetailPage } from './pages/EventDetailPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { SignupPage } from './pages/SignupPage';
 import { RegistrationModal } from './components/RegistrationModal';
 import { EventsSkeleton } from './components/EventsState';
 import { Button } from './components/ui/button';

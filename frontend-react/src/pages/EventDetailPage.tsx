@@ -1,9 +1,9 @@
-import { Button } from './ui/button';
-import { Badge } from './ui/badge';
-import { Card, CardContent } from './ui/card';
+import { Button } from '../components/ui/button';
+import { Badge } from '../components/ui/badge';
+import { Card, CardContent } from '../components/ui/card';
 import { Calendar, Clock, MapPin, Users, ArrowLeft, Building, Star, Link as LinkIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { Event, registerState } from './EventCard';
+import { Event, registerState } from '../components/EventCard';
 import { typeColors } from '../lib/events';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'motion/react';

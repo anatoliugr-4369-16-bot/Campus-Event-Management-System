@@ -1,9 +1,9 @@
 import { motion } from "motion/react";
-import { Badge } from "./ui/badge";
+import { Badge } from "../components/ui/badge";
 import { useAuth } from "../context/AuthContext";
-import { StudentDashboard } from "./dashboard/StudentDashboard";
-import { OrganizerDashboard } from "./dashboard/OrganizerDashboard";
-import { AdminDashboard } from "./dashboard/AdminDashboard";
+import { StudentDashboard } from "../components/dashboard/StudentDashboard";
+import { OrganizerDashboard } from "../components/dashboard/OrganizerDashboard";
+import { AdminDashboard } from "../components/dashboard/AdminDashboard";
 
 interface DashboardPageProps {
   onNavigate: (page: string) => void;

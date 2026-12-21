@@ -1,11 +1,11 @@
 import image_6bf5998b59446fc0e14a044b2bf8013e0749093a from 'figma:asset/6bf5998b59446fc0e14a044b2bf8013e0749093a.png';
 import image_616c4ebdbca1316178a1c3957df4fd1958327482 from 'figma:asset/616c4ebdbca1316178a1c3957df4fd1958327482.png';
-import { Button } from './ui/button';
-import { EventCard } from './EventCard';
+import { Button } from '../components/ui/button';
+import { EventCard } from '../components/EventCard';
 import { Calendar, Bell, LayoutGrid } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Event } from './EventCard';
-import { EventsSkeleton, EventsError } from './EventsState';
+import { Event } from '../components/EventCard';
+import { EventsSkeleton, EventsError } from '../components/EventsState';
 
 interface LandingPageProps {
   onNavigateToEvents: () => void;
