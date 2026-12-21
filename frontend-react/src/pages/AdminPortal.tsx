@@ -13,7 +13,7 @@ export function AdminPortal() {
     return (
       <>
         <AdminLoginPage onSuccess={() => undefined} />
-        <Toaster position="top-right" />
+        <Toaster position="bottom-right" />
       </>
     );
   }
@@ -38,7 +38,7 @@ export function AdminPortal() {
         </div>
       </header>
       <DashboardPage />
-      <Toaster position="top-right" />
+      <Toaster position="bottom-right" />
     </div>
   );
 }

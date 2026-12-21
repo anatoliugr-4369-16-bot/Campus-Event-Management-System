@@ -178,7 +178,7 @@ export default function App() {
         onRegistered={handleRegistered}
       />
 
-      <Toaster position="top-right" />
+      <Toaster position="bottom-right" />
     </div>
   );
 }

@@ -27,7 +27,7 @@ import { StatCard, DashboardError, openEvent } from './StatCard';
 const CATEGORIES = EVENT_TYPES.filter((t) => t !== 'Other');
 
 const statusBadge: Record<EventStatus, { label: string; className: string }> = {
-  pending: { label: 'Pending approval', className: 'bg-amber-500' },
+  pending: { label: 'Pending approval', className: 'bg-orange-500' },
   approved: { label: 'Approved', className: 'bg-green-500' },
   rejected: { label: 'Rejected', className: 'bg-destructive' },
 };
