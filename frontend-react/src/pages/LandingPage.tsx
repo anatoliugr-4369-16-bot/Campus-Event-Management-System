@@ -2,7 +2,7 @@ import image_6bf5998b59446fc0e14a044b2bf8013e0749093a from 'figma:asset/6bf5998b
 import image_616c4ebdbca1316178a1c3957df4fd1958327482 from 'figma:asset/616c4ebdbca1316178a1c3957df4fd1958327482.png';
 import { Button } from '../components/ui/button';
 import { EventCard } from '../components/EventCard';
-import { Calendar, Bell, LayoutGrid } from 'lucide-react';
+import { Calendar, ShieldCheck, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Event } from '../components/EventCard';
 import { EventsSkeleton, EventsError } from '../components/EventsState';
@@ -15,9 +15,12 @@ interface LandingPageProps {
   loading: boolean;
   error: string | null;
   onReload: () => void;
+  onCreateAccount: () => void;
+  /** Hide the sign-up call to action when someone is already logged in. */
+  loggedIn: boolean;
 }
 
-export function LandingPage({ onNavigateToEvents, onViewEventDetails, onRegisterEvent, events, loading, error, onReload }: LandingPageProps) {
+export function LandingPage({ onNavigateToEvents, onViewEventDetails, onRegisterEvent, events, loading, error, onReload, onCreateAccount, loggedIn }: LandingPageProps) {
   const upcomingEvents = events.filter((e) => !e.isPast).slice(0, 3);
 
   return (
@@ -142,15 +145,15 @@ export function LandingPage({ onNavigateToEvents, onViewEventDetails, onRegister
                 color: 'bg-secondary'
               },
               {
-                icon: Bell,
-                title: 'Real-time Updates',
-                description: 'Get instant notifications about event changes and reminders.',
+                icon: ShieldCheck,
+                title: 'Reviewed Events',
+                description: 'Every event is checked by an administrator before it appears, so you see only approved events.',
                 color: 'bg-accent'
               },
               {
-                icon: LayoutGrid,
-                title: 'Centralized Calendar',
-                description: 'View all campus events in one place with our integrated calendar.',
+                icon: Star,
+                title: 'Ratings & Feedback',
+                description: 'Rate the events you attended and help organizers make the next one better.',
                 color: 'bg-destructive'
               }
             ].map((feature, index) => (
@@ -184,15 +187,18 @@ export function LandingPage({ onNavigateToEvents, onViewEventDetails, onRegister
           >
             <h2 className="text-primary mb-4">Ready to Get Started?</h2>
             <p className="text-primary/80 mb-8 text-lg">
-              Join thousands of students already using NU Events to enhance their campus experience
+              Create an account to register for events, or browse what is coming up on campus.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                size="lg" 
-                className="bg-white text-primary hover:bg-white/90"
-              >
-                Create Account
-              </Button>
+              {!loggedIn && (
+                <Button
+                  size="lg"
+                  className="bg-white text-primary hover:bg-white/90 border border-primary/20"
+                  onClick={onCreateAccount}
+                >
+                  Create Account
+                </Button>
+              )}
               <Button 
                 size="lg" 
                 variant="outline" 

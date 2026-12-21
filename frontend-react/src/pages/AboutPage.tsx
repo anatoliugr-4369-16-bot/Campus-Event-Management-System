@@ -11,9 +11,9 @@ export function AboutPage() {
   return (
     <div className="min-h-screen py-16 px-4">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-foreground mb-6">About AAU Events</h1>
+        <h1 className="text-foreground mb-6">About NU Events</h1>
         <p className="text-muted-foreground mb-4">
-          AAU Events is a campus event management system: one place where students find and join events,
+          NU Events is a campus event management system: one place where students find and join events,
           organizers publish them, and administrators keep everything in order.
         </p>
         <p className="text-muted-foreground mb-10">

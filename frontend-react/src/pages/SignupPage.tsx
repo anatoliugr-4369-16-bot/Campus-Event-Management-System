@@ -178,13 +178,7 @@ export function SignupPage({ onNavigateToLogin, onNavigate }: SignupPageProps) {
 
       {/* Footer */}
       <footer className="p-4 sm:p-6 text-center text-primary/60 text-sm">
-        <div className="flex flex-wrap justify-center gap-3 mb-2">
-          <a href="#" className="hover:text-primary">Contact site</a>
-          <span>📧</span>
-          <span>💬</span>
-          <a href="#" className="hover:text-primary">@NU_edu.et</a>
-        </div>
-        <p>©2024 nuevents.com, All rights reserved</p>
+        <p>&copy; {new Date().getFullYear()} NU Events</p>
       </footer>
     </div>
   );

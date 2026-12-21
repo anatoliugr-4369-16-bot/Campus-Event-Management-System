@@ -111,6 +111,8 @@ export default function App() {
             loading={loading}
             error={error}
             onReload={reload}
+            onCreateAccount={() => handleNavigate('signup')}
+            loggedIn={!!user}
           />
         )}
 
@@ -167,7 +169,7 @@ export default function App() {
         {currentPage === 'contact' && <ContactPage />}
       </main>
 
-      {currentPage !== 'login' && currentPage !== 'signup' && <Footer />}
+      {currentPage !== 'login' && currentPage !== 'signup' && <Footer onNavigate={handleNavigate} />}
       
       <RegistrationModal
         event={registerTarget}
