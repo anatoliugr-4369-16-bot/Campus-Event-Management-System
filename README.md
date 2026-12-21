@@ -1,26 +1,43 @@
 # Campus Event Management System (CEMS)
 
-A full-stack web platform for organizing, approving and joining campus events at Addis Ababa University. Students browse and register for events, organizers create and manage them, and administrators review and approve what goes public.
+A full-stack web platform for organizing, approving and joining campus events at Addis Ababa University. Students browse and register for events, organizers create and manage them, and administrators review what goes public.
+
+![Home page](docs/screenshots/home.png)
 
 ## Features
 
-- **Authentication** with three roles: student, organizer and admin (JWT, passwords hashed with bcrypt)
-- **Role-based access control** enforced in middleware on the API
+- **Three roles:** student, organizer and admin, with JWT authentication and passwords hashed with bcrypt
+- **Role-based access control** enforced on the server for every protected route
 - **Event workflow:** organizers submit events, admins approve or reject them, and only approved events are public
-- **Event listing and search** with categories (Workshop, Seminar, Competition, Conference, Cultural, Sports)
-- **Event registration** for students, with capacity limits and duplicate protection
-- **Feedback and ratings** from registered students after an event has passed
+- **Browse and search** events by title, venue and type (Workshop, Seminar, Competition, Conference, Cultural, Sports)
+- **Registration** for students, with capacity limits and duplicate protection
+- **Feedback and ratings** from registered students once an event has passed
 - **Image upload** for event banners (JPG, PNG or WebP, max 5 MB)
-- **Admin tools:** pending-event queue, user list, role changes and statistics
+- **Dashboards** for each role: your registrations and past events (student), event creation and feedback (organizer), approvals, analytics and user roles (admin)
+- **Separate admin portal** at `/admin` with its own sign-in
+
+## Screenshots
+
+| Events | Student dashboard |
+|---|---|
+| ![Events](docs/screenshots/events.png) | ![Student dashboard](docs/screenshots/student-dashboard.png) |
+
+| Organizer dashboard | Admin dashboard |
+|---|---|
+| ![Organizer dashboard](docs/screenshots/organizer-dashboard.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
+
+<p align="center"><img src="docs/screenshots/mobile-events.png" alt="Events page on a phone" width="260"></p>
 
 ## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Node.js, Express |
+| Frontend | React 18 (TSX components), Vite 6, Radix UI, Motion, Lucide icons, Sonner |
+| Styling | Utility-class CSS from the team's Figma design |
+| Backend | Node.js, Express 5 |
 | Database | MongoDB with Mongoose |
 | Auth | JSON Web Tokens, bcryptjs |
+| Security | Helmet, express-rate-limit, CORS allow-list, input validation |
 | Uploads | multer |
 | Version control | Git and GitHub |
 
@@ -28,43 +45,65 @@ A full-stack web platform for organizing, approving and joining campus events at
 
 ```
 backend/     Express API: routes, controllers, models, middleware, scripts
-frontend/    Pages, styles and scripts (student, organizer and admin views)
-docs/        Project proposal and reports
+frontend/    React app (see frontend/README.md)
+docs/        Project proposal, reports and screenshots
+SECURITY.md  Security measures, test results and known limitations
 ```
 
 ## Getting started
 
 **Requirements:** Node.js 18 or newer, and a MongoDB database (local or MongoDB Atlas).
 
-1. Clone the repository and install the backend dependencies:
-   ```bash
-   git clone https://github.com/anatoliugr-4369-16-bot/Campus-Event-Management-System.git
-   cd Campus-Event-Management-System/backend
-   npm install
-   ```
-2. Create your environment file from the example and fill in your own values:
-   ```bash
-   cp .env.example .env        # on Windows PowerShell: Copy-Item .env.example .env
-   ```
-   ```
-   PORT=5000
-   MONGO_URI=mongodb://127.0.0.1:27017/cems
-   JWT_SECRET=use_a_long_random_string
-   ```
-3. Start the API:
-   ```bash
-   node app.js
-   ```
-   The server runs on `http://localhost:5000`.
-4. Create an admin account (admins cannot self-register):
-   ```bash
-   ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=ChangeMe123 node scripts/seedAdmin.js
-   ```
-   In PowerShell:
-   ```powershell
-   $env:ADMIN_EMAIL="admin@example.com"; $env:ADMIN_PASSWORD="ChangeMe123"; node scripts/seedAdmin.js
-   ```
-5. Open `frontend/index.html` in a browser (or serve the `frontend` folder with any static server). The pages call the API at `http://localhost:5000/api`.
+### 1. Backend
+
+```bash
+git clone https://github.com/anatoliugr-4369-16-bot/Campus-Event-Management-System.git
+cd Campus-Event-Management-System/backend
+npm install
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+```
+
+Fill in `.env` with your own values:
+
+```
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/cems
+JWT_SECRET=a_long_random_string_of_32_or_more_characters
+CORS_ORIGIN=http://localhost:5173
+```
+
+Generate a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Then start the API:
+
+```bash
+npm start
+```
+
+### 2. Create an admin account
+
+Admins cannot register themselves. Create one with the seed script:
+
+```powershell
+$env:ADMIN_EMAIL="admin@example.com"; $env:ADMIN_PASSWORD="choose-a-strong-password"; node scripts/seedAdmin.js
+```
+
+(On macOS or Linux: `ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/seedAdmin.js`.)
+
+### 3. Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+npm run dev
+```
+
+Open `http://localhost:5173`. The admin portal is at `http://localhost:5173/admin`. Students must register with an `@aau.edu.et` email address; organizers can use any email.
+
+### Deploying
+
+Set `CORS_ORIGIN` on the backend to your frontend's URL (and `TRUST_PROXY=1` if the backend sits behind a proxy), set `VITE_API_URL` for the frontend build, and run `npm run build` in `frontend`. The host must serve `index.html` for `/admin`.
 
 ## API overview
 
@@ -73,10 +112,10 @@ docs/        Project proposal and reports
 | POST | `/api/auth/register` | public | Create a student or organizer account |
 | POST | `/api/auth/login` | public | Log in, returns a token and the user |
 | GET | `/api/events` | public | List approved events (with registered counts) |
-| GET | `/api/events/:id` | public | One event with its organizer |
+| GET | `/api/events/:id` | public | One approved event with its organizer |
 | GET | `/api/events/my` | organizer | Events created by the logged-in organizer |
 | POST | `/api/events` | organizer | Create an event (multipart, optional image) |
-| PUT / DELETE | `/api/events/:id` | organizer | Update or delete an event |
+| PUT / DELETE | `/api/events/:id` | organizer (owner) | Update or delete an event |
 | GET | `/api/events/admin/pending` | admin | Events waiting for review |
 | PATCH | `/api/events/admin/approve/:id` | admin | Approve an event |
 | PATCH | `/api/events/admin/reject/:id` | admin | Reject an event |
@@ -84,29 +123,30 @@ docs/        Project proposal and reports
 | POST | `/api/registrations/:eventId` | student | Register for an event |
 | GET | `/api/registrations/me` | logged in | My registrations |
 | POST | `/api/feedback/:eventId` | student | Rate an event after it has passed |
-| GET | `/api/feedback/event/:eventId` | organizer | Feedback for an event |
+| GET | `/api/feedback/event/:eventId` | organizer (owner) | Feedback for an event |
 | GET | `/api/admin/users` | admin | List users |
 | PUT | `/api/admin/users/:userId/role` | admin | Change a user's role |
 | GET | `/api/admin/stats` | admin | Totals for the dashboard |
 
 Protected routes expect the header `Authorization: Bearer <token>`.
 
-## Security notes
+## Security
 
-- Passwords are hashed with bcrypt and never returned by the API.
-- Tokens expire after one day, and every protected route checks the user's role on the server.
-- Uploads are limited to image files up to 5 MB.
-- Secrets live in `backend/.env`, which is git-ignored. Only `.env.example` with placeholder values is committed.
+The API validates input, limits login attempts, restricts CORS, sets secure headers and re-checks the user's role in the database on every request. A script with 64 attack checks (forged tokens, privilege escalation, injection, mass assignment, bad uploads and more) passes in full. Details, how to run it and the known limitations are in [SECURITY.md](SECURITY.md).
 
 ## What changed since the original team project
 
 Updates made by Anatoli Chala on top of the team's original repository:
 
+- **Frontend:** replaced the plain HTML frontend with the team's React UI and connected it to the API: login and signup, real events, registration, ratings, and student, organizer and admin dashboards
+- **Admin portal:** a separate sign-in at `/admin`, kept off the public site
+- **Security hardening:** input validation, rate limiting, Helmet, CORS allow-list, field whitelisting on events, ownership checks, a central error handler, startup checks for secrets, and a security check script (see [SECURITY.md](SECURITY.md))
 - **Fix:** a case-sensitive model import that crashed the server on Linux and macOS
 - **Security:** removed debug logging that printed environment variables and the database URI
 - **Backend features:** event category and capacity, registered counts, a "full event" check, duplicate-registration protection, and the logged-in user returned on login
 - **Setup:** `.env.example`, an admin seed script, an automatic uploads folder, a single lockfile and a stricter `.gitignore`
-- **Documentation:** this README with setup steps and an API overview
+- **Content clean-up:** removed placeholder contact details, dead links and unsupported claims from the interface
+- **Documentation:** this README, `SECURITY.md` and a frontend README
 
 ## Team
 
