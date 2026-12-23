@@ -164,7 +164,7 @@ export default function App() {
             </div>
           ))}
 
-        {currentPage === 'about' && <AboutPage />}
+        {currentPage === 'about' && <AboutPage onNavigate={handleNavigate} />}
 
         {currentPage === 'contact' && <ContactPage />}
       </main>
