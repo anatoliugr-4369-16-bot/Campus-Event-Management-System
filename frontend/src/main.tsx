@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { MotionConfig } from "motion/react";
 import App from "./App.tsx";
 import { AdminPortal } from "./pages/AdminPortal";
 import { AuthProvider } from "./context/AuthContext";
@@ -8,7 +9,10 @@ import "./index.css";
 const isAdminPortal = window.location.pathname.replace(/\/+$/, "") === "/admin";
 
 createRoot(document.getElementById("root")!).render(
-  <AuthProvider>
-    {isAdminPortal ? <AdminPortal /> : <App />}
-  </AuthProvider>
+  // People who ask their system for less motion get a calmer interface.
+  <MotionConfig reducedMotion="user">
+    <AuthProvider>
+      {isAdminPortal ? <AdminPortal /> : <App />}
+    </AuthProvider>
+  </MotionConfig>
 );

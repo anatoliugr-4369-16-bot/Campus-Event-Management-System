@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -88,6 +89,12 @@ export default function App() {
       )}
       
       <main className="flex-1">
+        <motion.div
+          key={currentPage}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+        >
         {currentPage === 'login' && (
           <LoginPage
             onNavigateToSignup={() => handleNavigate('signup')}
@@ -167,6 +174,7 @@ export default function App() {
         {currentPage === 'about' && <AboutPage onNavigate={handleNavigate} />}
 
         {currentPage === 'contact' && <ContactPage />}
+        </motion.div>
       </main>
 
       {currentPage !== 'login' && currentPage !== 'signup' && <Footer onNavigate={handleNavigate} />}
