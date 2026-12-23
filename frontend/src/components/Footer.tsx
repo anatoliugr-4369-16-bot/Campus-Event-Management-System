@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
-import { ArrowUp, Github } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import logoImage from 'figma:asset/07ae1e7eb1275b962076dfe8cc82d4d3ebc90fd7.png';
-import { REPO_URL } from '../lib/site';
+import { SocialIcons } from './SocialIcons';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -36,15 +36,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <p className="text-white/70 max-w-sm mb-6">
               Discover, join and organize campus events. Every event is reviewed before it goes public.
             </p>
-            <motion.a
-              whileHover={{ scale: 1.05 }}
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/10"
-            >
-              <Github className="h-4 w-4" /> View on GitHub
-            </motion.a>
+            <SocialIcons className="border border-white/20" />
           </div>
 
           {columns.map((column) => (

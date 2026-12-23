@@ -27,8 +27,7 @@ Open `http://localhost:5173`. The backend must be running, see the root README. 
 | Variable | Purpose |
 |---|---|
 | `VITE_API_URL` | Base URL of the API, for example `http://localhost:5000` |
-| `VITE_REPO_URL` | Optional, adds an "open an issue" link to the Contact page |
-| `VITE_CONTACT_EMAIL` | Optional, adds an email address to the Contact page |
+| `VITE_CONTACT_EMAIL` | Optional, sets the email address on the Contact page |
 
 ## Build
 

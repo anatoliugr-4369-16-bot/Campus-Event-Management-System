@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bug, CalendarPlus, ChevronDown, Github, Mail, Send } from 'lucide-react';
+import { CalendarPlus, ChevronDown, Mail, Phone, Send } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
-import { CONTACT_EMAIL, REPO_URL } from '../lib/site';
+import { SocialIcons } from '../components/SocialIcons';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/site';
 
 const faqs = [
   ['Who can register for events?', 'Students with an @aau.edu.et email address. Create an account, open an event and press Register.'],
@@ -23,16 +24,12 @@ export function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = (value: string) => encodeURIComponent(value.trim());
-    const url = CONTACT_EMAIL
-      ? `mailto:${CONTACT_EMAIL}?subject=${q(subject)}&body=${q(message)}`
-      : `${REPO_URL}/issues/new?title=${q(subject)}&body=${q(message)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${q(subject)}&body=${q(message)}`;
   };
 
   const cards = [
-    ...(CONTACT_EMAIL ? [{ icon: Mail, title: 'Email us', text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }] : []),
-    { icon: Bug, title: 'Report a problem', text: 'Open an issue on GitHub', href: `${REPO_URL}/issues` },
-    { icon: Github, title: 'Source code', text: 'See how NU Events is built', href: REPO_URL },
+    { icon: Phone, title: 'Call us', text: CONTACT_PHONE, href: `tel:${CONTACT_PHONE.replace(/\s/g, '')}` },
+    { icon: Mail, title: 'Email us', text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
     { icon: CalendarPlus, title: 'Organize an event', text: 'Sign up as an organizer', href: '#signup' },
   ];
 
@@ -52,7 +49,6 @@ export function ContactPage() {
               <motion.a
                 whileHover={{ x: 8 }}
                 href={href}
-                {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className="flex items-center gap-4 rounded-2xl border border-border bg-white p-5 shadow-sm hover:shadow-lg transition-shadow"
               >
                 <span className="h-12 w-12 shrink-0 rounded-xl bg-secondary text-white flex items-center justify-center">
@@ -65,6 +61,10 @@ export function ContactPage() {
               </motion.a>
             </motion.div>
           ))}
+          <div className="pt-4">
+            <p className="text-primary mb-3">Follow us</p>
+            <SocialIcons className="bg-primary text-white" />
+          </div>
         </div>
 
         <motion.form
@@ -85,12 +85,10 @@ export function ContactPage() {
           </div>
           <Button type="submit" size="lg" className="w-full">
             <Send className="h-4 w-4 mr-2" />
-            {CONTACT_EMAIL ? 'Open in your email app' : 'Continue on GitHub'}
+            Open in your email app
           </Button>
           <p className="text-xs text-muted-foreground text-center">
-            {CONTACT_EMAIL
-              ? 'This opens a draft in your email app for you to send.'
-              : 'This opens a draft GitHub issue. Issues are public, so leave out personal details.'}
+            This opens a draft in your email app for you to send.
           </p>
         </motion.form>
       </section>
