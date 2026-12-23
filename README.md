@@ -88,6 +88,12 @@ $env:ADMIN_EMAIL="admin@example.com"; $env:ADMIN_PASSWORD="choose-a-strong-passw
 
 (On macOS or Linux: `ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/seedAdmin.js`.)
 
+To fill a new database with six sample events:
+
+```powershell
+node scripts/seedEvents.js
+```
+
 ### 3. Frontend
 
 In a second terminal:
