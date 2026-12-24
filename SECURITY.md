@@ -55,7 +55,6 @@ The script creates a few test accounts and events and deletes them when it finis
 - Linked images load from another website, which can see visitors' IP addresses and can change the picture after approval.
 - There is no email verification or password reset yet.
 - There is no account lockout beyond IP-based rate limiting.
-- `npm audit` still reports advisories in the MongoDB driver used by Mongoose 8. They affect SRV connection strings and OIDC authentication. Upgrading to a newer Mongoose major version is planned.
 - The checks cover the API. The frontend has not had a separate security review.
 
 ## Reporting a problem

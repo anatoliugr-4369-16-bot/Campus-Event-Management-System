@@ -2,6 +2,8 @@
 
 A full-stack web platform for organizing, approving and joining campus events at Addis Ababa University. Students browse and register for events, organizers create and manage them, and administrators review what goes public.
 
+> **My updates to this team project:** I (Anatoli Chala) rebuilt the user interface around the team's React design and made the application more secure. Details are in [What changed](#what-changed-since-the-original-team-project).
+
 ![Home page](docs/screenshots/home.png)
 
 ## Features
@@ -33,7 +35,7 @@ A full-stack web platform for organizing, approving and joining campus events at
 | Layer | Technology |
 |---|---|
 | Frontend | React 18 (TSX components), Vite 6, Radix UI, Motion, Lucide icons, Sonner |
-| Styling | Utility-class CSS from the team's Figma design |
+| Styling | Tailwind CSS 4, based on the team's Figma design |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB with Mongoose |
 | Auth | JSON Web Tokens, bcryptjs |
@@ -52,7 +54,7 @@ SECURITY.md  Security measures, test results and known limitations
 
 ## Getting started
 
-**Requirements:** Node.js 18 or newer, and a MongoDB database (local or MongoDB Atlas).
+**Requirements:** Node.js 20.19 or newer, and a MongoDB database (local or MongoDB Atlas).
 
 ### 1. Backend
 
@@ -145,13 +147,15 @@ The API validates input, limits login attempts, restricts CORS, sets secure head
 Updates made by Anatoli Chala on top of the team's original repository:
 
 - **Frontend:** replaced the plain HTML frontend with the team's React UI and connected it to the API: login and signup, real events, registration, ratings, and student, organizer and admin dashboards
-- **Admin portal:** a separate sign-in at `/admin`, kept off the public site
+- **Admin portal:** a separate sign-in at `/admin`, kept off the public site, with its own session, event details before approval and clickable summary cards
+- **UI update:** redesigned About and Contact pages and footer, page animations, show/hide password buttons, and event covers by upload or image link
 - **Security hardening:** input validation, rate limiting, Helmet, CORS allow-list, field whitelisting on events, ownership checks, a central error handler, startup checks for secrets, and a security check script (see [SECURITY.md](SECURITY.md))
 - **Fix:** a case-sensitive model import that crashed the server on Linux and macOS
 - **Security:** removed debug logging that printed environment variables and the database URI
 - **Backend features:** event category and capacity, registered counts, a "full event" check, duplicate-registration protection, and the logged-in user returned on login
 - **Setup:** `.env.example`, an admin seed script, an automatic uploads folder, a single lockfile and a stricter `.gitignore`
 - **Content clean-up:** removed placeholder contact details, dead links and unsupported claims from the interface
+- **Dependencies:** upgraded to Mongoose 9, which clears the critical advisory in the MongoDB driver
 - **Documentation:** this README, `SECURITY.md` and a frontend README
 
 ## Team
