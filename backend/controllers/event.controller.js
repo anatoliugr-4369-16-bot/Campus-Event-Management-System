@@ -84,9 +84,27 @@ function pickEditable(body) {
   return out;
 }
 
+// An organizer may link to a cover image instead of uploading one. Only https links are
+// accepted, and the server never downloads them.
+function parseImageLink(value) {
+  if (value === undefined || value === '') return { link: null };
+  if (typeof value === 'string' && value.length <= 2000) {
+    try {
+      const url = new URL(value.trim());
+      if (url.protocol === 'https:' && !url.username && !url.password) return { link: url.href };
+    } catch {
+      // not a URL
+    }
+  }
+  return { error: 'Image link must be a valid https:// address' };
+}
+
 // Create Event (now supports image)
 exports.createEvent = async (req, res) => {
   try {
+    const { link, error } = parseImageLink(req.body.imageUrl);
+    if (error) return res.status(400).json({ message: error });
+
     const eventData = {
       ...pickEditable(req.body),
       createdBy: req.user.id,
@@ -96,6 +114,8 @@ exports.createEvent = async (req, res) => {
     // If image was uploaded
     if (req.file) {
       eventData.image = `/uploads/events/${req.file.filename}`;
+    } else if (link) {
+      eventData.image = link;
     }
 
     const event = await Event.create(eventData);
@@ -116,12 +136,17 @@ exports.updateEvent = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
+    const { link, error } = parseImageLink(req.body.imageUrl);
+    if (error) return res.status(400).json({ message: error });
+
     // Update only the allowed fields
     Object.assign(event, pickEditable(req.body));
 
     // If new image uploaded → replace old one
     if (req.file) {
       event.image = `/uploads/events/${req.file.filename}`;
+    } else if (link) {
+      event.image = link;
     }
 
     await event.save();

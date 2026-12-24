@@ -11,9 +11,9 @@ This document describes how the CEMS API protects its data, how it was tested, a
 | Access control | Role checks (student, organizer, admin) on the server for every protected route. Admin accounts cannot be self-registered, they are created with `backend/scripts/seedAdmin.js`. |
 | Ownership | Organizers can only edit, delete or read feedback for their own events. Admins cannot change their own role. |
 | Input | Login and register accept plain strings only (blocks NoSQL operator injection). Feedback ratings must be whole numbers from 1 to 5. Malformed ids return 400. JSON bodies are limited to 100 KB. |
-| Mass assignment | Organizers can only set title, description, date, location, category and capacity. Status, owner, rating and image path are controlled by the server. |
+| Mass assignment | Organizers can only set title, description, date, location, category and capacity. Status, owner and rating are controlled by the server. The cover image can only be an uploaded file or an https link. |
 | Visibility | Pending and rejected events are never returned by the public endpoints. |
-| Uploads | Images only (JPG, PNG, WebP), 5 MB maximum, random file names. |
+| Uploads | Images only (JPG, PNG, WebP), 5 MB maximum, random file names. Image links must use https and are never downloaded by the server. |
 | Brute force | Login and register are limited to 20 attempts per 15 minutes per IP, the whole API to 600 requests per 15 minutes. |
 | Browser protections | Helmet security headers, CORS restricted to the configured frontend origin (`CORS_ORIGIN`). |
 | Errors | Central error handler returns short JSON messages and never a stack trace. |
@@ -52,6 +52,7 @@ The script creates a few test accounts and events and deletes them when it finis
 
 - The login token is stored in the browser's `localStorage`. This is simple, but a cross-site scripting bug would expose it. The frontend renders all user text through React, which escapes it by default.
 - Uploaded files are checked by extension and declared type, not by their contents.
+- Linked images load from another website, which can see visitors' IP addresses and can change the picture after approval.
 - There is no email verification or password reset yet.
 - There is no account lockout beyond IP-based rate limiting.
 - `npm audit` still reports advisories in the MongoDB driver used by Mongoose 8. They affect SRV connection strings and OIDC authentication. Upgrading to a newer Mongoose major version is planned.
