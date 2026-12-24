@@ -5,6 +5,7 @@ import { Label } from '../components/ui/label';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import logoImage from 'figma:asset/07ae1e7eb1275b962076dfe8cc82d4d3ebc90fd7.png';
+import { PasswordInput } from '../components/PasswordInput';
 
 interface LoginPageProps {
   onNavigateToSignup: () => void;
@@ -72,14 +73,13 @@ export function LoginPage({ onNavigateToSignup, onNavigate }: LoginPageProps) {
 
               <div>
                 <Label htmlFor="password" className="text-primary">Password:</Label>
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="mt-2 bg-white/80 border-none"
+                  className="bg-white/80 border-none"
                   placeholder="Enter your password"
                 />
               </div>

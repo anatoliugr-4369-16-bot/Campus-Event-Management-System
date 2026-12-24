@@ -4,6 +4,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { useAuth } from '../context/AuthContext';
+import { PasswordInput } from '../components/PasswordInput';
 
 interface AdminLoginPageProps {
   /** Called after a successful admin login. */
@@ -63,14 +64,12 @@ export function AdminLoginPage({ onSuccess }: AdminLoginPageProps) {
           </div>
           <div>
             <Label htmlFor="admin-password">Password</Label>
-            <Input
+            <PasswordInput
               id="admin-password"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="mt-2"
             />
           </div>
 
