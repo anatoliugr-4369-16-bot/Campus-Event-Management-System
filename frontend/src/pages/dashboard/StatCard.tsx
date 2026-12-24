@@ -13,11 +13,25 @@ interface StatCardProps {
   value: string | number;
   icon: LucideIcon;
   tone?: keyof typeof tones;
+  onClick?: () => void;
 }
 
-export function StatCard({ label, value, icon: Icon, tone = 'secondary' }: StatCardProps) {
+export function StatCard({ label, value, icon: Icon, tone = 'secondary', onClick }: StatCardProps) {
   return (
-    <Card>
+    <Card
+      {...(onClick && {
+        role: 'button',
+        tabIndex: 0,
+        onClick,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        },
+        className: 'cursor-pointer transition hover:-translate-y-1 hover:shadow-lg',
+      })}
+    >
       <CardContent className="pt-6">
         <div className="flex items-center justify-between">
           <div>

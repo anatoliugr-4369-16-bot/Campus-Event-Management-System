@@ -50,6 +50,21 @@ function Bars({ rows, total }: { rows: [string, number][]; total: number }) {
   );
 }
 
+function EventDetails({ event }: { event: Event & { organizerEmail?: string } }) {
+  return (
+    <div className="w-full space-y-3 rounded-lg bg-white p-4 text-sm">
+      <img src={event.image} alt={`Cover of ${event.title}`} className="max-h-64 rounded-lg object-contain" />
+      <p className="text-foreground whitespace-pre-wrap break-words">{event.description}</p>
+      <p className="text-muted-foreground">
+        {event.type} · {event.date} at {event.time} · {event.venue} · Capacity: {event.capacity ?? 'unlimited'}
+      </p>
+      <p className="text-muted-foreground break-all">
+        Organizer: {event.organizer} {event.organizerEmail && `(${event.organizerEmail})`}
+      </p>
+    </div>
+  );
+}
+
 export function AdminDashboard() {
   const { user: me } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
@@ -59,6 +74,14 @@ export function AdminDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+
+  const [filter, setFilter] = useState<'all' | 'approved'>('all');
+
+  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const showEvents = (status: 'all' | 'approved') => {
+    setFilter(status);
+    goTo('admin-events');
+  };
 
   const load = useCallback(async () => {
     setError(null);
@@ -127,13 +150,13 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div className="grid md:grid-cols-4 gap-6">
-        <StatCard label="Total Events" value={loading || !stats ? '–' : stats.totalEvents} icon={Calendar} />
-        <StatCard label="Total Users" value={loading || !stats ? '–' : stats.totalUsers} icon={Users} tone="accent" />
-        <StatCard label="Pending Approval" value={loading || !stats ? '–' : stats.pendingEvents} icon={Bell} tone="destructive" />
-        <StatCard label="Approved Events" value={loading || !stats ? '–' : stats.approvedEvents} icon={CheckCircle2} tone="green" />
+        <StatCard label="Total Events" value={loading || !stats ? '–' : stats.totalEvents} icon={Calendar} onClick={() => showEvents('all')} />
+        <StatCard label="Total Users" value={loading || !stats ? '–' : stats.totalUsers} icon={Users} tone="accent" onClick={() => goTo('admin-users')} />
+        <StatCard label="Pending Approval" value={loading || !stats ? '–' : stats.pendingEvents} icon={Bell} tone="destructive" onClick={() => goTo('admin-pending')} />
+        <StatCard label="Approved Events" value={loading || !stats ? '–' : stats.approvedEvents} icon={CheckCircle2} tone="green" onClick={() => showEvents('approved')} />
       </div>
 
-      <Card>
+      <Card id="admin-pending">
         <CardHeader>
           <h3 className="text-foreground">Events Pending Approval</h3>
         </CardHeader>
@@ -183,20 +206,50 @@ export function AdminDashboard() {
                       Reject
                     </Button>
                   </div>
-                  {openId === event.id && (
-                    <div className="w-full space-y-3 rounded-lg bg-white p-4 text-sm">
-                      <img src={event.image} alt={`Cover of ${event.title}`} className="max-h-64 rounded-lg object-contain" />
-                      <p className="text-foreground whitespace-pre-wrap break-words">{event.description}</p>
-                      <p className="text-muted-foreground">
-                        {event.type} · {event.date} at {event.time} · {event.venue} · Capacity: {event.capacity ?? 'unlimited'}
-                      </p>
-                      <p className="text-muted-foreground break-all">
-                        Organizer: {event.organizer} {event.organizerEmail && `(${event.organizerEmail})`}
-                      </p>
-                    </div>
-                  )}
+                  {openId === event.id && <EventDetails event={event} />}
                 </div>
               ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card id="admin-events">
+        <CardHeader>
+          <h3 className="text-foreground">{filter === 'all' ? 'All Events' : 'Approved Events'}</h3>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Skeleton className="h-20 w-full" />
+          ) : (
+            <div className="space-y-3">
+              {events
+                .filter((e) => filter === 'all' || e.status === 'approved')
+                .map((event) => {
+                  const key = `all-${event.id}`;
+                  return (
+                    <div key={event.id} className="flex flex-wrap items-center justify-between gap-4 p-4 bg-muted rounded-lg">
+                      <div className="min-w-0">
+                        <p className="text-foreground truncate">{event.title}</p>
+                        <p className="text-muted-foreground text-sm">
+                          {event.date} · {event.venue}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge variant="outline">{event.status}</Badge>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          aria-expanded={openId === key}
+                          onClick={() => setOpenId(openId === key ? null : key)}
+                        >
+                          {openId === key ? 'Hide details' : 'View details'}
+                        </Button>
+                      </div>
+                      {openId === key && <EventDetails event={event} />}
+                    </div>
+                  );
+                })}
             </div>
           )}
         </CardContent>
@@ -220,7 +273,7 @@ export function AdminDashboard() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="admin-users">
         <CardHeader>
           <h3 className="text-foreground">Users</h3>
         </CardHeader>
