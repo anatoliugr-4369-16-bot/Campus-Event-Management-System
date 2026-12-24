@@ -12,7 +12,7 @@ A full-stack web platform for organizing, approving and joining campus events at
 - **Browse and search** events by title, venue and type (Workshop, Seminar, Competition, Conference, Cultural, Sports)
 - **Registration** for students, with capacity limits and duplicate protection
 - **Feedback and ratings** from registered students once an event has passed
-- **Image upload** for event banners (JPG, PNG or WebP, max 5 MB)
+- **Image upload** for event banners (JPG, PNG or WebP, max 5 MB), or an https image link
 - **Dashboards** for each role: your registrations and past events (student), event creation and feedback (organizer), approvals, analytics and user roles (admin)
 - **Separate admin portal** at `/admin` with its own sign-in
 

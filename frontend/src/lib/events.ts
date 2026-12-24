@@ -70,7 +70,7 @@ export function mapEvent(e: any): Event {
     time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
     venue: e.location,
     type,
-    image: e.image ? `${API_URL}${e.image}` : fallbackImages[type],
+    image: !e.image ? fallbackImages[type] : e.image.startsWith('https://') ? e.image : `${API_URL}${e.image}`,
     organizer: e.createdBy?.name || 'Event Organizer',
     capacity: e.capacity || undefined,
     registered: e.registered ?? 0,

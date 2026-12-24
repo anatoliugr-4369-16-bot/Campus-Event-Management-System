@@ -47,6 +47,8 @@ export function OrganizerDashboard() {
 
   const [form, setForm] = useState(emptyForm);
   const [image, setImage] = useState<File | null>(null);
+  const [imageSource, setImageSource] = useState<'file' | 'link'>('file');
+  const [imageLink, setImageLink] = useState('');
   const [formError, setFormError] = useState('');
   const [creating, setCreating] = useState(false);
 
@@ -85,7 +87,11 @@ export function OrganizerDashboard() {
       setFormError('The event must start in the future.');
       return;
     }
-    if (image && image.size > 5 * 1024 * 1024) {
+    if (imageSource === 'link' && imageLink.trim() && !imageLink.trim().startsWith('https://')) {
+      setFormError('The image link must start with https://');
+      return;
+    }
+    if (imageSource === 'file' && image && image.size > 5 * 1024 * 1024) {
       setFormError('The image must be 5 MB or smaller.');
       return;
     }
@@ -97,7 +103,8 @@ export function OrganizerDashboard() {
     body.append('location', form.venue.trim());
     body.append('category', form.category);
     body.append('capacity', form.capacity || '0');
-    if (image) body.append('image', image);
+    if (imageSource === 'file' && image) body.append('image', image);
+    if (imageSource === 'link' && imageLink.trim()) body.append('imageUrl', imageLink.trim());
 
     setCreating(true);
     try {
@@ -105,6 +112,7 @@ export function OrganizerDashboard() {
       toast.success('Event submitted. It will be public once an admin approves it.');
       setForm(emptyForm);
       setImage(null);
+      setImageLink('');
       load();
     } catch (err: any) {
       setFormError(err.message || 'Could not create the event');
@@ -184,13 +192,52 @@ export function OrganizerDashboard() {
               <Textarea id="ev-desc" required rows={3} value={form.description} onChange={(e) => set('description')(e.target.value)} placeholder="Event description" />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="ev-img">Cover image (optional, JPG/PNG/WebP, max 5 MB)</Label>
-              <Input
-                id="ev-img"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-              />
+              <Label htmlFor="ev-img">Cover image (optional)</Label>
+              <div className="flex gap-2">
+                {(['file', 'link'] as const).map((source) => (
+                  <Button
+                    key={source}
+                    type="button"
+                    size="sm"
+                    variant={imageSource === source ? 'default' : 'outline'}
+                    aria-pressed={imageSource === source}
+                    onClick={() => {
+                      setImageSource(source);
+                      setImage(null);
+                    }}
+                  >
+                    {source === 'file' ? 'Upload from PC' : 'Image link'}
+                  </Button>
+                ))}
+              </div>
+              {imageSource === 'file' ? (
+                <>
+                  <Input
+                    key="file"
+                    id="ev-img"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+                  />
+                  <p className="text-xs text-muted-foreground">JPG, PNG or WebP, max 5 MB</p>
+                </>
+              ) : (
+                <>
+                  <Input
+                    key="link"
+                    id="ev-img"
+                    type="url"
+                    maxLength={2000}
+                    value={imageLink}
+                    onChange={(e) => setImageLink(e.target.value)}
+                    placeholder="https://example.com/picture.jpg"
+                  />
+                  <p className="text-xs text-muted-foreground">Use a direct link to a picture, starting with https://</p>
+                  {imageLink.startsWith('https://') && (
+                    <img src={imageLink} alt="Preview of the linked cover" className="h-32 rounded-lg object-cover" />
+                  )}
+                </>
+              )}
             </div>
             {formError && (
               <p role="alert" className="md:col-span-2 text-sm text-destructive">
