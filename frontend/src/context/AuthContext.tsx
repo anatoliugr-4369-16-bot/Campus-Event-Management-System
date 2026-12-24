@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
-import { api, getToken, setToken } from '../lib/api';
+import { api, getToken, setToken, SESSION_SUFFIX } from '../lib/api';
 
 export type Role = 'student' | 'organizer' | 'admin';
 
@@ -23,7 +23,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const USER_KEY = 'cems_user';
+const USER_KEY = `cems_user${SESSION_SUFFIX}`;
 
 function decodeJwt(token: string): { id: string; role: Role; exp?: number } | null {
   try {

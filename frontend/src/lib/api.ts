@@ -5,7 +5,11 @@ export const API_URL: string =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
   'http://localhost:5000';
 
-const TOKEN_KEY = 'cems_token';
+// The admin portal keeps its own session, so logging in on the public site
+// in the same browser does not sign the administrator out (and the reverse).
+export const SESSION_SUFFIX =
+  window.location.pathname.replace(/\/+$/, '') === '/admin' ? '_admin' : '';
+const TOKEN_KEY = `cems_token${SESSION_SUFFIX}`;
 
 export function getToken(): string | null {
   try {
