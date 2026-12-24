@@ -2,15 +2,13 @@
 // Usage (from the backend folder): node scripts/seedEvents.js
 require('dotenv').config();
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/user');
 const Event = require('../models/Event');
 
-const ASSETS = path.join(__dirname, '..', '..', 'frontend', 'src', 'assets');
-const UPLOADS = path.join(__dirname, '..', 'uploads', 'events');
+// Pictures are linked from the public repository, because free hosts delete files saved on the server.
+const IMAGES = 'https://raw.githubusercontent.com/anatoliugr-4369-16-bot/Campus-Event-Management-System/main/frontend/src/assets';
 
 // [title, category, days from today, hour, location, capacity, image, description]
 const events = [
@@ -39,13 +37,9 @@ async function main() {
     owner = await User.create({ name: 'NU Events', email, password, role: 'organizer' });
   }
 
-  fs.mkdirSync(UPLOADS, { recursive: true });
   let added = 0;
   for (const [title, category, days, hour, location, capacity, asset, description] of events) {
     if (await Event.findOne({ title, createdBy: owner._id })) continue;
-
-    const file = `sample-${asset}.png`;
-    fs.copyFileSync(path.join(ASSETS, `${asset}.png`), path.join(UPLOADS, file));
 
     const date = new Date();
     date.setDate(date.getDate() + days);
@@ -53,7 +47,7 @@ async function main() {
 
     await Event.create({
       title, category, date, location, capacity, description,
-      image: `/uploads/events/${file}`,
+      image: `${IMAGES}/${asset}.png`,
       createdBy: owner._id,
       status: 'approved',
     });
