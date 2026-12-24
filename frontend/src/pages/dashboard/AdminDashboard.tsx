@@ -58,6 +58,7 @@ export function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -157,6 +158,14 @@ export function AdminDashboard() {
                   </div>
                   <div className="flex gap-2">
                     <Button
+                      variant="outline"
+                      size="sm"
+                      aria-expanded={openId === event.id}
+                      onClick={() => setOpenId(openId === event.id ? null : event.id)}
+                    >
+                      {openId === event.id ? 'Hide details' : 'View details'}
+                    </Button>
+                    <Button
                       size="sm"
                       className="bg-green-500 hover:bg-green-600"
                       disabled={busyId === event.id}
@@ -174,6 +183,18 @@ export function AdminDashboard() {
                       Reject
                     </Button>
                   </div>
+                  {openId === event.id && (
+                    <div className="w-full space-y-3 rounded-lg bg-white p-4 text-sm">
+                      <img src={event.image} alt={`Cover of ${event.title}`} className="max-h-64 rounded-lg object-contain" />
+                      <p className="text-foreground whitespace-pre-wrap break-words">{event.description}</p>
+                      <p className="text-muted-foreground">
+                        {event.type} · {event.date} at {event.time} · {event.venue} · Capacity: {event.capacity ?? 'unlimited'}
+                      </p>
+                      <p className="text-muted-foreground break-all">
+                        Organizer: {event.organizer} {event.organizerEmail && `(${event.organizerEmail})`}
+                      </p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
