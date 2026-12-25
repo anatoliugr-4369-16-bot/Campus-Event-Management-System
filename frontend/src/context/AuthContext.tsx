@@ -8,6 +8,8 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  /** Organizers only: true once an admin has approved the account */
+  verified?: boolean;
 }
 
 interface AuthContextValue {

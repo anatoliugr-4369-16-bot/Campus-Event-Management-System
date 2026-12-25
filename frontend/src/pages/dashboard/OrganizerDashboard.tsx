@@ -42,6 +42,8 @@ function todayISO() {
 
 export function OrganizerDashboard() {
   const [events, setEvents] = useState<Event[]>([]);
+  // null until the server has told us whether an admin approved this account
+  const [verified, setVerified] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,6 +72,22 @@ export function OrganizerDashboard() {
 
   useEffect(() => {
     load();
+    const checkApproval = () =>
+      api
+        .get<{ verified: boolean }>('/auth/me')
+        .then((me) => setVerified(me.verified))
+        .catch(() => {});
+    checkApproval();
+    // Pick up new registrations when the organizer comes back to this tab.
+    const refresh = () => {
+      checkApproval();
+      api
+        .get<any[]>('/events/my')
+        .then((data) => setEvents(data.map(mapEvent).reverse()))
+        .catch(() => {});
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
   }, [load]);
 
   const set = (key: keyof typeof emptyForm) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -145,6 +163,15 @@ export function OrganizerDashboard() {
         <StatCard label="Total Registrations" value={loading ? '–' : registrations} icon={Users} tone="accent" />
         <StatCard label="Awaiting Approval" value={loading ? '–' : pending} icon={Clock} tone="destructive" />
       </div>
+
+      {verified === false && (
+        <Card role="status" className="border-orange-500">
+          <CardContent className="pt-6">
+            <p className="text-foreground">Your organizer account is waiting for admin approval.</p>
+            <p className="text-muted-foreground text-sm">You can create events once an admin has verified you.</p>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -245,7 +272,7 @@ export function OrganizerDashboard() {
               </p>
             )}
             <div className="md:col-span-2">
-              <Button type="submit" disabled={creating} className="w-full bg-secondary hover:bg-secondary/90">
+              <Button type="submit" disabled={creating || verified === false} className="w-full bg-secondary hover:bg-secondary/90">
                 {creating ? 'Submitting…' : 'Submit Event for Approval'}
               </Button>
             </div>
@@ -280,6 +307,12 @@ export function OrganizerDashboard() {
                           {event.registered ?? 0}
                           {event.capacity ? `/${event.capacity}` : ''} registered
                         </Badge>
+                        {event.capacity &&
+                          ((event.registered ?? 0) >= event.capacity ? (
+                            <Badge className="bg-destructive text-white border-0">Full</Badge>
+                          ) : (
+                            <Badge variant="outline">{event.capacity - (event.registered ?? 0)} {event.capacity - (event.registered ?? 0) === 1 ? 'seat' : 'seats'} left</Badge>
+                          ))}
                         <Badge className={`${statusBadge[event.status].className} text-white border-0`}>
                           {statusBadge[event.status].label}
                         </Badge>
@@ -290,6 +323,21 @@ export function OrganizerDashboard() {
                           </Badge>
                         )}
                       </div>
+                      {event.capacity && (
+                        <div
+                          role="progressbar"
+                          aria-label={`Seats filled for ${event.title}`}
+                          aria-valuemin={0}
+                          aria-valuemax={event.capacity}
+                          aria-valuenow={event.registered ?? 0}
+                          className="mt-2 h-2 w-56 max-w-full overflow-hidden rounded-full bg-white"
+                        >
+                          <div
+                            className={`h-full ${(event.registered ?? 0) >= event.capacity ? 'bg-destructive' : 'bg-secondary'}`}
+                            style={{ width: `${Math.min(100, ((event.registered ?? 0) / event.capacity) * 100)}%` }}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-2">
