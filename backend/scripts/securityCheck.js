@@ -40,6 +40,14 @@ function ev(extra = {}) {
   const stu = (await login(stuE)), o1 = (await login(o1E)), o2 = (await login(o2E)), adm = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
   ok('setup: 4 accounts logged in', stu.token && o1.token && o2.token && adm.token);
 
+  // organizers must be verified by an admin before they can create events
+  const verifyPath = (who) => `/api/admin/organizers/${jwt.decode(who.token).id}/verify`;
+  let v = await call('POST', '/api/events', { token: o1.token, form: ev() }); ok('unverified organizer cannot create events (403)', v.status === 403, v.status);
+  v = await call('PATCH', verifyPath(o1), { token: o1.token, body: { verified: true } }); ok('organizer cannot verify himself (403)', v.status === 403, v.status);
+  v = await call('PATCH', verifyPath(o1), { body: { verified: true } }); ok('verify without token -> 401', v.status === 401, v.status);
+  v = await call('PATCH', verifyPath(stu), { token: adm.token, body: { verified: true } }); ok('only organizers can be verified', v.status === 404, v.status);
+  for (const who of [o1, o2]) { v = await call('PATCH', verifyPath(who), { token: adm.token, body: { verified: true } }); ok('admin can verify an organizer', v.status === 200 && v.body.verified === true && !v.text.includes('$2'), v.status); }
+
   // 1. no token
   const protectedRoutes = [['GET','/api/events/my'],['POST','/api/events'],['PUT','/api/events/'+'a'.repeat(24)],['DELETE','/api/events/'+'a'.repeat(24)],['GET','/api/events/admin/pending'],['GET','/api/events/admin/all'],['PATCH','/api/events/admin/approve/'+'a'.repeat(24)],['PATCH','/api/events/admin/reject/'+'a'.repeat(24)],['GET','/api/events/analytics'],['POST','/api/registrations/'+'a'.repeat(24)],['GET','/api/registrations/me'],['POST','/api/feedback/'+'a'.repeat(24)],['GET','/api/feedback/event/'+'a'.repeat(24)],['GET','/api/admin/users'],['PUT','/api/admin/users/'+'a'.repeat(24)+'/role'],['GET','/api/admin/stats'],['GET','/api/admin/events/analytics']];
   let bad = [];

@@ -21,12 +21,30 @@ exports.updateUserRole = async (req, res) => {
 
   const user = await User.findByIdAndUpdate(
     req.params.userId,
-    { role },
+    { role, verified: false }, // a new role never carries over an old verification
     { new: true }
   ).select('-password');
 
   if (!user)
     return res.status(404).json({ message: 'User not found' });
+
+  res.json(user);
+};
+
+// Approve an organizer, or take the approval away
+exports.setOrganizerVerified = async (req, res) => {
+  const { verified } = req.body || {};
+  if (typeof verified !== 'boolean')
+    return res.status(400).json({ message: 'verified must be true or false' });
+
+  const user = await User.findOne({ _id: req.params.userId, role: 'organizer' }).select('-password');
+  if (user) {
+    user.verified = verified;
+    await user.save();
+  }
+
+  if (!user)
+    return res.status(404).json({ message: 'Organizer not found' });
 
   res.json(user);
 };
@@ -40,7 +58,10 @@ exports.getAdminStats = async (req, res) => {
     const approvedEvents = await Event.countDocuments({ status: 'approved' });
     const rejectedEvents = await Event.countDocuments({ status: 'rejected' });
 
+    const pendingOrganizers = await User.countDocuments({ role: 'organizer', verified: { $ne: true } });
+
     res.json({
+      pendingOrganizers,
       totalUsers,
       totalEvents,
       pendingEvents,

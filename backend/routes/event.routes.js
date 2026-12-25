@@ -2,6 +2,7 @@ const express = require('express');
 const auth = require('../middleware/auth.middleware');
 const role = require('../middleware/role.middleware');
 const validateId = require('../middleware/validateObjectId.middleware');
+const verified = require('../middleware/verified.middleware');
 const {
   createEvent,
   getEvents,
@@ -72,8 +73,8 @@ router.get('/:id', validateId('id'), getEventById);
 // ────────────────────────────────────────────────
 //  Organizer routes
 // ────────────────────────────────────────────────
-router.post('/', auth, role('organizer'), upload.single('image'), createEvent);
-router.put('/:id', auth, role('organizer'), validateId('id'), upload.single('image'), updateEvent);
+router.post('/', auth, role('organizer'), verified, upload.single('image'), createEvent);
+router.put('/:id', auth, role('organizer'), verified, validateId('id'), upload.single('image'), updateEvent);
 router.delete('/:id', auth, role('organizer'), validateId('id'), deleteEvent);
 
 // ────────────────────────────────────────────────

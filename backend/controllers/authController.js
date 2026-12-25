@@ -61,7 +61,8 @@ exports.register = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        verified: user.verified
       }
     });
   } catch (err) {
@@ -93,9 +94,15 @@ exports.login = async (req, res) => {
 
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email, role: user.role },
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, verified: user.verified },
     });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
+};
+
+// The logged-in user's current details, read from the database.
+exports.me = async (req, res) => {
+  const user = await User.findById(req.user.id).select('name email role verified');
+  res.json({ id: user._id, name: user.name, email: user.email, role: user.role, verified: user.verified === true });
 };

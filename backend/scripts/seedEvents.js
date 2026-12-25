@@ -34,7 +34,7 @@ async function main() {
   let owner = await User.findOne({ email });
   if (!owner) {
     const password = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
-    owner = await User.create({ name: 'NU Events', email, password, role: 'organizer' });
+    owner = await User.create({ name: 'NU Events', email, password, role: 'organizer', verified: true });
   }
 
   let added = 0;

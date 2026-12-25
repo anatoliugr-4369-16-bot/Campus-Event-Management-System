@@ -20,6 +20,11 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['admin', 'organizer', 'student'],
     default: 'student'
+  },
+  // Organizers can only publish events after an admin has verified them.
+  verified: {
+    type: Boolean,
+    default: false
   }
 }, { timestamps: true });
 

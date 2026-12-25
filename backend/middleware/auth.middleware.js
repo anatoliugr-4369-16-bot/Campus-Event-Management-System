@@ -18,9 +18,9 @@ module.exports = async (req, res, next) => {
 
   // Always use the role stored in the database, not the one baked into the token,
   // so a deleted user or a role change takes effect immediately.
-  const user = await User.findById(decoded.id).select('role');
+  const user = await User.findById(decoded.id).select('role verified');
   if (!user) return res.status(401).json({ message: 'Invalid token' });
 
-  req.user = { id: String(user._id), role: user.role };
+  req.user = { id: String(user._id), role: user.role, verified: user.verified === true };
   next();
 };
